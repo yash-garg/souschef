@@ -1,0 +1,19 @@
+{
+	"name": "souschef",
+	"main": "src/index.ts",
+	"compatibility_date": "2024-09-23",
+	"compatibility_flags": ["nodejs_compat"],
+	"account_id": "06a4a54ded73aeb04fb12c679a65ed78",
+	"observability": {
+		"enabled": true
+	},
+	"kv_namespaces": [
+		{
+			"binding": "RECIPES",
+			"id": "632fa6d98a6443fa928c0378594cc22c"
+		}
+	],
+	"ai": {
+		"binding": "AI"
+	}
+}
