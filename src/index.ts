@@ -1,12 +1,5 @@
-import { Hono } from 'hono'
+import { createRouter } from './router'
 
-type Bindings = {
-	RECIPES: KVNamespace
-	AI: Ai
-}
-
-const app = new Hono<{ Bindings: Bindings }>()
-
-app.get('/', (c) => c.text('hello souschef'))
+const app = createRouter()
 
 export default app
