@@ -2,19 +2,19 @@
 
 ## What It Is
 
-A Cloudflare Workers app that accepts a raw text recipe, uses Workers AI (Llama 3.1 8B) to parse it into a valid [schema.org/Recipe](https://schema.org/Recipe) JSON-LD document, stores that document ephemerally in Workers KV (24 h TTL), and returns a shareable URL whose HTML page embeds the JSON-LD. That URL can be fed directly into Mealie or any recipe scraper.
+A Cloudflare Workers app that accepts a raw text recipe, uses Workers AI (Llama 3.1 8B) to parse it into a valid [schema.org/Recipe](https://schema.org/Recipe) JSON-LD document, stores that document ephemerally in Workers KV (1 h TTL), and returns a shareable URL whose HTML page embeds the JSON-LD. That URL can be fed directly into Mealie or any recipe scraper.
 
 ## User Flow
 
 1. User visits `/` — sees a textarea and a "Parse Recipe" button.
 2. User pastes raw recipe text and submits.
 3. Worker calls Workers AI with a structured prompt, gets back a JSON-LD object.
-4. JSON-LD is stored in KV under a random 8-char ID with a 24 h TTL.
+4. JSON-LD is stored in KV under a random 8-char ID with a 1 h TTL.
 5. User is redirected to `/r/{id}`.
 6. `/r/{id}` renders an HTML page with:
    - `<script type="application/ld+json">` containing the full JSON-LD (makes the URL scrapeable by Mealie)
    - A pretty-printed `<pre>` block showing the JSON for manual copy-paste
-7. The URL expires after 24 h; visiting an expired URL shows a friendly 404.
+7. The URL expires after 1 h; visiting an expired URL shows a friendly 404.
 
 ## Routes
 
@@ -41,7 +41,7 @@ infer are omitted (not null/empty) to keep the JSON-LD clean.
 | Runtime   | Cloudflare Workers                            |
 | Router    | Hono (tiny, fast, first-class Workers support)|
 | AI        | Workers AI — `@cf/meta/llama-3.1-8b-instruct` |
-| Storage   | Workers KV (24 h TTL)                         |
+| Storage   | Workers KV (1 h TTL)                         |
 | Frontend  | Plain HTML/CSS served inline from the Worker  |
 | Language  | TypeScript                                    |
 
