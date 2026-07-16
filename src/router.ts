@@ -42,7 +42,8 @@ export function createRouter() {
 					422
 				)
 			}
-			return c.html(errorPage(502, 'AI service error. Please try again in a moment.'), 502)
+			const detail = err instanceof Error ? err.message : String(err)
+			return c.html(errorPage(502, `AI service error: ${detail}`), 502)
 		}
 
 		const id = randomId()

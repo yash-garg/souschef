@@ -22,11 +22,12 @@ export async function parseRecipe(ai: Ai, rawText: string): Promise<object> {
 			{ role: 'user', content: rawText },
 		],
 		max_tokens: 2048,
+		stream: false,
 	})
 
-	// Workers AI returns { response: string } for chat models
+	// Workers AI returns { response: string } for chat models (non-streaming)
 	const raw = (response as { response: string }).response?.trim()
-	if (!raw) throw new Error('AI returned an empty response')
+	if (!raw) throw new Error(`AI returned empty/unexpected response shape: ${JSON.stringify(response).slice(0, 200)}`)
 
 	// Strip markdown code fences if the model ignores instructions
 	const cleaned = raw
