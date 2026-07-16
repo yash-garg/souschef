@@ -25,13 +25,20 @@ export async function parseRecipe(ai: Ai, rawText: string): Promise<object> {
 		stream: false,
 	})
 
-	// Safely extract the response string regardless of how the type is wrapped
+	// Handle both Workers AI shapes:
+	// - OpenAI-compat: { choices: [{ message: { content: string } }] }
+	// - Legacy:        { response: string }
 	const result = response as unknown as Record<string, unknown>
-	if (typeof result.response !== 'string') {
-		throw new Error(`AI returned unexpected shape: ${JSON.stringify(result).slice(0, 300)}`)
+	let raw: string | undefined
+
+	const choices = result.choices as Array<{ message: { content: string } }> | undefined
+	if (Array.isArray(choices) && typeof choices[0]?.message?.content === 'string') {
+		raw = choices[0].message.content.trim()
+	} else if (typeof result.response === 'string') {
+		raw = result.response.trim()
 	}
-	const raw = result.response.trim()
-	if (!raw) throw new Error('AI returned an empty response string')
+
+	if (!raw) throw new Error(`AI returned unexpected shape: ${JSON.stringify(result).slice(0, 300)}`)
 
 	// Strip markdown code fences if the model ignores instructions
 	const cleaned = raw
