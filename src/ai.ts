@@ -25,16 +25,18 @@ export async function parseRecipe(ai: Ai, rawText: string): Promise<object> {
 		stream: false,
 	})
 
-	// Handle both Workers AI shapes:
-	// - OpenAI-compat: { choices: [{ message: { content: string } }] }
-	// - Legacy:        { response: string }
-	const result = response as unknown as Record<string, unknown>
+	// Workers AI may return a Proxy/runtime object — round-trip through JSON
+	// to get a plain object with normal property access.
+	const result = JSON.parse(JSON.stringify(response)) as Record<string, unknown>
 	let raw: string | undefined
 
+	// OpenAI-compat shape: { choices: [{ message: { content: string } }] }
 	const choices = result.choices as Array<{ message: { content: string } }> | undefined
 	if (Array.isArray(choices) && typeof choices[0]?.message?.content === 'string') {
 		raw = choices[0].message.content.trim()
-	} else if (typeof result.response === 'string') {
+	}
+	// Legacy shape: { response: string }
+	if (!raw && typeof result.response === 'string') {
 		raw = result.response.trim()
 	}
 
