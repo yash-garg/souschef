@@ -60,7 +60,9 @@ export function homePage(): string {
 
 export function recipePage(id: string, jsonLd: object): string {
 	const pretty = JSON.stringify(jsonLd, null, 2)
-	const escaped = pretty.replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
+	// Only escape </script> to avoid premature tag close — don't over-escape
+	// as aggressive unicode escaping confuses some HTML scrapers (e.g. Mealie)
+	const scriptSafe = pretty.replace(/<\/script>/gi, '<\/script>')
 	const name = (jsonLd as Record<string, string>).name ?? 'Recipe'
 	return `<!DOCTYPE html>
 <html lang="en">
@@ -68,7 +70,7 @@ export function recipePage(id: string, jsonLd: object): string {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${htmlEscape(name)} — SousChef</title>
-  <script type="application/ld+json">${escaped}</script>
+  <script type="application/ld+json">${scriptSafe}</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -133,7 +135,7 @@ export function recipePage(id: string, jsonLd: object): string {
     </div>
     <pre id="json">${htmlEscape(pretty)}</pre>
   </div>
-  <p class="back" style="margin-top:1rem">💡 Point Mealie at this URL to import the recipe directly.</p>
+  <p class="back" style="margin-top:1rem">💡 Import into Mealie: use <strong>this page URL</strong> for scraping, or <a href="/r/${id}/json"><code>/r/${id}/json</code></a> (raw JSON-LD) if scraping is blocked.</p>
   <script>
     function copyJson() {
       navigator.clipboard.writeText(document.getElementById('json').textContent);

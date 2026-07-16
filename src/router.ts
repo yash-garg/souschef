@@ -52,6 +52,16 @@ export function createRouter() {
 		return c.redirect(`/r/${id}`, 303)
 	})
 
+	// Raw JSON-LD endpoint (fallback for Mealie if HTML scraping is blocked)
+	app.get('/r/:id/json', async (c) => {
+		const id = c.req.param('id')
+		const jsonLd = await getRecipe(c.env.RECIPES, id)
+		if (!jsonLd) return c.json({ error: 'Not found or expired' }, 404)
+		return c.body(JSON.stringify(jsonLd, null, 2), 200, {
+			'Content-Type': 'application/ld+json; charset=UTF-8',
+		})
+	})
+
 	// Recipe page
 	app.get('/r/:id', async (c) => {
 		const id = c.req.param('id')
