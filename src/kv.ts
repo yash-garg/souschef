@@ -1,4 +1,4 @@
-const TTL_SECONDS = 86400 // 24 hours
+const TTL_SECONDS = 3600 // 1 hour
 
 export async function saveRecipe(
 	kv: KVNamespace,
