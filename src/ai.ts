@@ -16,7 +16,7 @@ Required fields (include only if inferable from the text, omit otherwise):
 - keywords: string (comma-separated)`
 
 export async function parseRecipe(ai: Ai, rawText: string): Promise<object> {
-	const response = await ai.run('@cf/meta/llama-3.1-8b-instruct', {
+	const response = await ai.run('@cf/meta/llama-3.1-8b-instruct-fast', {
 		messages: [
 			{ role: 'system', content: SYSTEM_PROMPT },
 			{ role: 'user', content: rawText },
