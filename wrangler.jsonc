@@ -1,7 +1,7 @@
 {
 	"name": "souschef",
 	"main": "src/index.ts",
-	"compatibility_date": "2024-09-23",
+	"compatibility_date": "2026-12-17",
 	"compatibility_flags": ["nodejs_compat"],
 	"account_id": "06a4a54ded73aeb04fb12c679a65ed78",
 	"workers_dev": false,

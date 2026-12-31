@@ -3,11 +3,6 @@ import { parseRecipe } from './ai'
 import { saveRecipe, getRecipe } from './kv'
 import { homePage, recipePage, errorPage } from './ui'
 
-type Bindings = {
-	RECIPES: KVNamespace
-	AI: Ai
-}
-
 function randomId(length = 8): string {
 	const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
 	let id = ''
@@ -17,7 +12,7 @@ function randomId(length = 8): string {
 }
 
 export function createRouter() {
-	const app = new Hono<{ Bindings: Bindings }>()
+	const app = new Hono<{ Bindings: Env }>()
 
 	// Home page
 	app.get('/', (c) => c.html(homePage()))
